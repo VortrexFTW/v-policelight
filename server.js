@@ -4,40 +4,39 @@
 // Spinning red police light on the roof of a vehicle, using mafia.createLight (client-side lights).
 // The server only tracks which vehicles have a light on. Every client builds and spins the light itself.
 //
-// /policelight   Toggle the light on the vehicle you're in
-// ===========================================================================
-
-let policeLightCommand = "policelight";
-let policeLightOnText = "Police light ON";
-let policeLightOffText = "Police light OFF";
-let policeLightNoVehicleText = "You need to be in a vehicle";
-let policeLightColour = COLOUR_YELLOW;
-let policeLightErrorColour = COLOUR_RED;
-
+// There is no command. Other resources turn lights on and off with the setEnabled/isEnabled exports.
 // ===========================================================================
 
 let policeLightVehicles = [];	// Vehicle element IDs with the light on
 
 // ===========================================================================
 
-addCommandHandler(policeLightCommand, (command, params, client) => {
-	if (client.player == null || client.player.vehicle == null) {
-		messageClient(policeLightNoVehicleText, client, policeLightErrorColour);
+// Turns the light on a vehicle on or off for everybody
+exportFunction("setEnabled", (vehicle, state) => {
+	if (vehicle == null) {
 		return false;
 	}
 
-	let vehicleId = client.player.vehicle.id;
-	let index = policeLightVehicles.indexOf(vehicleId);
-	let enabled = (index == -1);
+	let enabled = !!state;
+	let index = policeLightVehicles.indexOf(vehicle.id);
+	if (enabled == (index != -1)) {
+		return true;
+	}
 
 	if (enabled) {
-		policeLightVehicles.push(vehicleId);
+		policeLightVehicles.push(vehicle.id);
 	} else {
 		policeLightVehicles.splice(index, 1);
 	}
 
-	triggerNetworkEvent("v.policelight.set", null, vehicleId, enabled);
-	messageClient(enabled ? policeLightOnText : policeLightOffText, client, policeLightColour);
+	triggerNetworkEvent("v.policelight.set", null, vehicle.id, enabled);
+	return true;
+});
+
+// ===========================================================================
+
+exportFunction("isEnabled", (vehicle) => {
+	return vehicle != null && policeLightVehicles.indexOf(vehicle.id) != -1;
 });
 
 // ===========================================================================
