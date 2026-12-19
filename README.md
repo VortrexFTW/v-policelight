@@ -25,3 +25,4 @@ Example: `findResourceByName("v-policelight").exports.setEnabled(vehicle, true);
 * `client.js`: roof height and offset, spin speed, beam count/tilt, and beam colour, power, range and cone angles
 * `client.js`: optional glow light around the vehicle (`policeLightGlowEnabled`, off by default because it lights up the car's interior)
 * `client.js`: bulb glow (`policeLightBulb...`): colours, size, brightness, flash and distance settings, and the bulb positions for each vehicle model
+* `client.js`: flashing light (`policeLightFlash...`): models in `policeLightFlashModels` get red lights that only shine forward from the car's lamps, instead of the spinning one. Each lamp either flashes slowly on its own clock (fading on and off) or follows one of the vehicle's own beacon lamps (`beacon: "left"`/`"right"`, needs a client with `vehicle.beaconLeft`/`beaconRight`). Timing, fades, beam, bulb size and the lamps for each model

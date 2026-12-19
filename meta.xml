@@ -1,5 +1,5 @@
 <meta>
-	<info title="v-policelight" author="Vortrex" version="1.0" description="Spinning red police light on a vehicle roof, made with script-created lights (Mafia 1, toggled with exports)" />
+	<info title="v-policelight" author="Vortrex" version="1.0" description="Spinning red police light on a vehicle roof (or a flashing forward light on some models), made with script-created lights (Mafia 1, toggled with exports)" />
 
 	<script src="server.js" type="server" language="javascript" />
 	<script src="client.js" type="client" language="javascript" />
