@@ -69,7 +69,7 @@ let policeLightBulbInsideHeight = 2.0;			// Up from the ground
 
 // Where the bulbs are on each model: [right, up, front] in metres from the vehicle's position. Names are lowercase,
 // without the extension and the two digit colour number (polimFor200.i3d -> polimfor2). Use [] for no bulb.
-let policeLightBulbModelDataName = "v.siren.model";	// Entity data with the model name (set by crp-siren), since the client gets an empty one
+let policeLightBulbModelDataName = "v.policelight.model";	// Entity data with the model name (set by server.js), since the client gets an empty one
 let policeLightBulbDefaultPositions = [[0.0, 1.72, 0.0]];
 let policeLightBulbPositions = {
 	"polimfor2": [[0.0, 1.776, -0.3]],		// Shubert Extra Six Fordor Police 2 (roof beacon)
@@ -93,6 +93,7 @@ let policeLightFlashOffTime = 450;			// Milliseconds held off before the next fl
 // Models whose lamps flash on their own clock with different timing than the above, by model name (like policeLightFlashModels below)
 let policeLightFlashModelTimings = {
 	"ambulance2": { fadeIn: 150, on: 500, fadeOut: 200, off: 850 },	// Bolt Ambulance 2: each side lit about 0.75s, alternating (see the lamps' phase)
+	"paddywagon": { fadeIn: 150, on: 500, fadeOut: 200, off: 850 },	// Bolt Paddywagon: the same as the ambulance
 	"fire": { fadeIn: 100, on: 350, fadeOut: 150, off: 600 },			// Bolt Firetruck: each side lit about 0.5s, alternating
 };
 // A lamp with a beacon set follows that beacon lamp of the vehicle (vehicle.beaconLeft/beaconRight), fading to it:
@@ -120,10 +121,20 @@ let policeLightFlashBulbRearBrightness = 0.25;	// Brightness seen from behind th
 //              take turns, back and forth. Optional, 0.0 when left out
 // Names are lowercase, without the extension and the two digit colour number, like policeLightBulbPositions below.
 let policeLightFlashModels = {
-	"chev2": [	// Shubert Six Detective (crp-mafia1-vehicles), the lamp under the left headlight
+	"chev2": [	// Shubert Six Detective (custom model, ignored if your server doesn't have it), the lamp under the left headlight
 		{ position: [-0.483, 0.802, 1.95], beacon: null },
 	],
-	"ambulance2": [	// Bolt Ambulance 2 (crp-mafia1-vehicles), the beacon lamps by the side windows, taking turns (timing in policeLightFlashModelTimings)
+	"hudfor2": [	// Guardian Terraplane Fordor Detective (custom model, ignored if your server doesn't have it), no lamp for it on the model, so from the middle of the grille
+		{ position: [0.0, 0.8, 2.23], beacon: null },
+	],
+	"hudcou2": [	// Guardian Terraplane Coupe Detective (custom model, ignored if your server doesn't have it), no lamp for it on the model, so from the middle of the grille
+		{ position: [0.0, 0.8, 2.39], beacon: null },
+	],
+	"ambulance2": [	// Bolt Ambulance 2 (custom model, ignored if your server doesn't have it), the beacon lamps by the side windows, taking turns (timing in policeLightFlashModelTimings)
+		{ position: [-0.766, 1.463, 0.63], beacon: null, phase: 0.0 },
+		{ position: [0.767, 1.463, 0.63], beacon: null, phase: 0.5 },
+	],
+	"paddywagon": [	// Bolt Paddywagon (custom model, ignored if your server doesn't have it), the beacon lamps by the side windows, taking turns (timing in policeLightFlashModelTimings)
 		{ position: [-0.766, 1.463, 0.63], beacon: null, phase: 0.0 },
 		{ position: [0.767, 1.463, 0.63], beacon: null, phase: 0.5 },
 	],
@@ -441,7 +452,17 @@ addEventHandler("OnRenderEffects", function (event) {
 		return;
 	}
 
-	let cameraPos = game.camera.framePosition;
+	if(game.camera == null) {
+		return;
+	}
+
+	let cameraPos = null;
+	try {
+		cameraPos = game.camera.framePosition;
+	} catch (error) {
+		return;	// MafiaC throws "No camera" while a scene loads
+	}
+
 	let spinAngle = (sdl.ticks / 1000.0 * policeLightSpinSpeed) % 360.0;	// Same as the beams
 
 	for (let vehicleId in policeLights) {

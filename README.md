@@ -9,7 +9,7 @@
 * Turn lights on and off from another server script with the exports below (there is no command)
 
 ### Exports (server)
-* `setEnabled(vehicle, state)` = turn the light on a vehicle on or off for everybody
+* `setEnabled(vehicle, state, modelName)` = turn the light on a vehicle on or off for everybody. `modelName` is optional (like `"polimFor200.i3d"`), only needed if the server's `vehicle.modelIndex` is empty too. The server syncs it to clients as the `v.policelight.model` entity data, since the Mafia 1 client gets an empty model name
 * `isEnabled(vehicle)` = whether the vehicle's light is on
 
 Example: `findResourceByName("v-policelight").exports.setEnabled(vehicle, true);`
